@@ -245,9 +245,13 @@ body.reduced *,body.reduced *::before,body.reduced *::after{scroll-behavior:auto
   .welcome-copy{margin-top:calc(clamp(275px,41svh,465px) + 24px)}
   #sky{overflow:hidden}
   body[data-view="sky"] #skyBackdrop{height:clamp(245px,35svh,405px)}
-  body[data-view="sky"] .sky-panel{margin-top:calc(clamp(245px,35svh,405px) + 84px)}
+  body[data-view="sky"] .sky-panel{margin-top:calc(clamp(245px,35svh,405px) + 24px)}
   body[data-view="welcome"] #skyBackdrop{height:clamp(275px,41svh,465px)}
   .sky-panel{margin-top:1rem}
+}
+@media(max-width:760px){
+  .step-row{grid-template-columns:34px minmax(0,1fr) minmax(44px,auto)}
+  .step-row>button{min-width:44px}
 }
 /* Responsive and motion rules */
 </style>
@@ -350,7 +354,7 @@ body.reduced *,body.reduced *::before,body.reduced *::after{scroll-behavior:auto
 const KEY="commitverse.v1",PREF_KEY="commitverse.prefs.v1",$=id=>document.getElementById(id),uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2);
 const nowDate=()=>{const d=new Date(),o=d.getTimezoneOffset();return new Date(d.getTime()-o*60000).toISOString().slice(0,10)};
 const defaultState=()=>({version:1,goals:[],activeGoalId:null,game:{bestScore:0,lastPattern:[]},card:{name:"",edition2027:false}});
-let state=defaultState(),storageAvailable=true,readError=false,pendingImport=null,pendingRemoval=null,currentView="",planTab="plan",gameTimer=null,gameDeadline=0,gameActive=false,gameScore=0,pattern=[],gameRemaining=30,dialogOpener=null,prefs={seasonalWelcome:true,reduceMotion:false},cardEntryGoalId=null,cardSelectionManual=false;
+let state=defaultState(),storageAvailable=true,readError=false,pendingImport=null,pendingRemoval=null,currentView="",planTab="plan",gameTimer=null,gameDeadline=0,gameActive=false,gameScore=0,pattern=[],gameRemaining=30,dialogOpener=null,prefs={seasonalWelcome:true,reduceMotion:false},cardEntryGoalId=null,cardSelectionManual=false,cardManualValue=null;
 function validText(v,n){return typeof v==="string"&&v.length<=n}function validDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+"T00:00:00Z");return !isNaN(d)&&d.toISOString().slice(0,10)===v}
 function validState(s){if(!s||s.version!==1||!Array.isArray(s.goals)||s.goals.length>500||!s.game||!Number.isInteger(s.game.bestScore)||s.game.bestScore<0||!Array.isArray(s.game.lastPattern)||s.game.lastPattern.length>10000||!s.game.lastPattern.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1)||!s.card||!validText(s.card.name,60)||typeof s.card.edition2027!=="boolean")return false;const ids=new Set;for(const g of s.goals){if(!g||typeof g.id!=="string"||ids.has(g.id)||!validText(g.title,140)||!g.title.trim()||!Array.isArray(g.steps)||g.steps.length!==3||!g.steps.every(x=>typeof x==="string"&&x.length<=300)||!Array.isArray(g.wins)||g.wins.length>10000)return false;ids.add(g.id);const winIds=new Set;for(const w of g.wins){if(!w||typeof w.id!=="string"||winIds.has(w.id)||!validDate(w.date)||!validText(w.text,500)||!w.text.trim())return false;winIds.add(w.id)}}return s.activeGoalId===null||ids.has(s.activeGoalId)}
 try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);if(!validState(parsed))throw Error("Saved data is invalid");state=parsed}}catch(e){storageAvailable=false;readError=true}try{prefs={...prefs,...JSON.parse(localStorage.getItem(PREF_KEY)||"{}")}}catch{}
@@ -359,7 +363,7 @@ function updateStorage(){const el=$("storageStatus"),span=el.querySelector("span
 function active(){return state.goals.find(g=>g.id===state.activeGoalId)||null}function toast(m){clearTimeout(toast._t);$("toast").textContent=m;$("toast").classList.add("show");toast._t=setTimeout(()=>$("toast").classList.remove("show"),2600)}
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}function stableStar(g,w){return {x:760+(hash(g.id+w.id+"x")%650),y:120+(hash(g.id+w.id+"y")%620)}}
 // Navigation
-function showView(v){const resolved=v==="sky"&&!active()?"welcome":v;stopGameIfLeaving(resolved);currentView=resolved;document.body.dataset.view=resolved==="welcome"?"welcome":resolved;["welcome","sky","arcade","cards"].forEach(x=>$(x+"View").hidden=x!==resolved);document.querySelectorAll(".nav [data-view],.bottom-nav [data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===resolved||(resolved==="welcome"&&b.dataset.view==="sky")));if(resolved==="welcome")$("backToPlanets").hidden=!active();if(resolved==="cards"){if(cardEntryGoalId!==state.activeGoalId){cardEntryGoalId=state.activeGoalId;cardSelectionManual=false;$("cardPlanet").value=state.activeGoalId||"";$("cardStatus").textContent="1080 × 1350 px"}drawCard()}if(resolved==="arcade"){boardPosition();renderPattern();$("viewPattern").hidden=!state.game.lastPattern.length}window.scrollTo(0,0)}
+function showView(v){const resolved=v==="sky"&&!active()?"welcome":v;stopGameIfLeaving(resolved);currentView=resolved;document.body.dataset.view=resolved==="welcome"?"welcome":resolved;["welcome","sky","arcade","cards"].forEach(x=>$(x+"View").hidden=x!==resolved);document.querySelectorAll(".nav [data-view],.bottom-nav [data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===resolved||(resolved==="welcome"&&b.dataset.view==="sky")));if(resolved==="welcome")$("backToPlanets").hidden=!active();if(resolved==="cards"){if(cardEntryGoalId!==state.activeGoalId){cardEntryGoalId=state.activeGoalId;cardSelectionManual=false;cardManualValue=null;$("cardPlanet").value=state.activeGoalId||"";$("cardStatus").textContent="1080 × 1350 px"}drawCard()}if(resolved==="arcade"){boardPosition();renderPattern();$("viewPattern").hidden=!state.game.lastPattern.length}window.scrollTo(0,0);requestAnimationFrame(()=>drawSkyStars())}
 function showWelcome(){active()?"":null;$("welcomeView").hidden=!!active();$("skyView").hidden=!active();if(!active())document.body.dataset.view="welcome"}
 function seasonalDefault(){const d=new Date();return d.getFullYear()<2027||(d.getFullYear()===2027&&d.getMonth()===0&&d.getDate()<=31)}
 function renderWelcome(){const seasonal=prefs.seasonalWelcome&&seasonalDefault();$("welcomeLabel").textContent=seasonal?"NEW YEAR EDITION":"YOUR PERSONAL SKY";$("welcomeYear").hidden=!seasonal;$("welcomeLine1").innerHTML=seasonal?"Commit to":'Commit to <span class="peach">your goal</span>'}
@@ -377,7 +381,17 @@ function logWin(){const g=active();if(!g)return;$("winDate").value=nowDate();$("
 function celebrate(){if(prefs.reduceMotion||matchMedia("(prefers-reduced-motion: reduce)").matches){toast("Celebration complete");return}const layer=$("celebration");layer.replaceChildren();for(let i=0;i<8;i++){const f=document.createElement("span");f.className="firework";f.style.left=12+Math.random()*76+"%";f.style.top=12+Math.random()*65+"%";layer.append(f)}setTimeout(()=>layer.replaceChildren(),1300)}
 function copyText(text){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(text).then(()=>toast("Copilot prompt copied")).catch(()=>showPromptFallback());showPromptFallback()}
 function showPromptFallback(){renderPrompt(active());openDialog($("promptDialog"),$("copyPrompt"));$("promptFallback").hidden=false}
-function updateCardPlanet(){const sel=$("cardPlanet"),old=sel.value;sel.replaceChildren();const opt=document.createElement("option");opt.value="";opt.textContent="No goal — anonymous";sel.append(opt);state.goals.forEach(g=>{const o=document.createElement("option");o.value=g.id;o.textContent=g.title;sel.append(o)});sel.value=state.goals.some(g=>g.id===old)?old:state.activeGoalId||"";updateCardPrivacy()}
+function updateCardPlanet(){
+  const sel=$("cardPlanet"),old=sel.value;
+  sel.replaceChildren();
+  const opt=document.createElement("option");
+  opt.value="";opt.textContent="No goal — anonymous";sel.append(opt);
+  state.goals.forEach(g=>{const o=document.createElement("option");o.value=g.id;o.textContent=g.title;sel.append(o)});
+  if(cardSelectionManual){sel.value=state.goals.some(g=>g.id===cardManualValue)||cardManualValue===""?cardManualValue:state.activeGoalId||""}
+  else sel.value=cardEntryGoalId&&state.goals.some(g=>g.id===cardEntryGoalId)?cardEntryGoalId:state.activeGoalId||"";
+  cardManualValue=cardSelectionManual?sel.value:cardManualValue;
+  updateCardPrivacy();
+}
 function drawSkyStars(pulseWinId=null){
   const g=active(),canvas=$("winStars"),img=$("skyBackdrop"),rect=img.getBoundingClientRect();
   const dpr=Math.min(devicePixelRatio||1,2);
@@ -443,6 +457,7 @@ function updateCardPrivacy(){
 }
 function drawCard(){
   const canvas=$("cardPreview"),ctx=canvas.getContext("2d"),model=publicCardModel();
+  $("cardStatus").textContent="1080 × 1350 px";
   ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.fillStyle="#0A0927";ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.drawImage($("skyAsset"),662.44,0,922.56,992,0,186,1080,1164);
@@ -510,14 +525,14 @@ $("copyPrompt").onclick=()=>copyText($("promptPreview").textContent);
 $("previewPrompt").onclick=()=>{renderPrompt(active());openDialog($("promptDialog"),$("previewPrompt"))};
 $("copyPromptDialog").onclick=()=>copyText($("promptPreview").textContent);
 $("celebrateButton").onclick=celebrate;
-$("makeCardButton").onclick=()=>{cardEntryGoalId=state.activeGoalId;cardSelectionManual=false;$("cardPlanet").value=state.activeGoalId||"";updateCardPrivacy();showView("cards");drawCard()};
+$("makeCardButton").onclick=()=>{cardEntryGoalId=state.activeGoalId;cardSelectionManual=false;cardManualValue=null;$("cardPlanet").value=state.activeGoalId||"";updateCardPrivacy();showView("cards");drawCard()};
 $("startGame").onclick=startGame;$("restartGame").onclick=startGame;
 $("gameExit").onclick=()=>{stopGame(true);resetGameUI();$("gameOverlay").hidden=false;$("gameOverlay").innerHTML='<div><h2>Round stopped</h2><p>Saved pattern and best score are unchanged.</p><div class="actions"><button id="restartAgain" type="button" class="primary">Start round</button></div></div>';$("restartAgain").onclick=startGame};
 $("skipGame").onclick=()=>showView("cards");
 $("bugTarget").onclick=catchBug;
 $("bugTarget").onkeydown=e=>{if(e.repeat&&(e.key==="Enter"||e.key===" "))e.preventDefault();else if(e.key==="Enter"||e.key===" "){e.preventDefault();catchBug(e)}};
 $("viewPattern").onclick=()=>{renderPattern();openDialog($("patternDialog"),$("viewPattern"))};
-$("cardPlanet").onchange=()=>{cardSelectionManual=true;cardEntryGoalId=state.activeGoalId;$("cardStatus").textContent="1080 × 1350 px";updateCardPrivacy();drawCard()};
+$("cardPlanet").onchange=()=>{cardSelectionManual=true;cardManualValue=$("cardPlanet").value;cardEntryGoalId=state.activeGoalId;$("cardStatus").textContent="1080 × 1350 px";updateCardPrivacy();drawCard()};
 $("cardName").oninput=()=>{state.card.name=$("cardName").value;persist();$("cardStatus").textContent="1080 × 1350 px";drawCard()};
 $("edition2027").onchange=()=>{state.card.edition2027=$("edition2027").checked;persist();$("cardStatus").textContent="1080 × 1350 px";drawCard()};
 $("includeConstellation").onchange=()=>{$("cardStatus").textContent="1080 × 1350 px";drawCard()};
@@ -530,7 +545,7 @@ $("reduceMotion").onchange=()=>{prefs.reduceMotion=$("reduceMotion").checked;sav
 $("exportJson").onclick=exportJson;$("importButton").onclick=()=>$("importFile").click();
 $("importFile").onchange=e=>e.target.files[0]&&importFile(e.target.files[0]);
 $("cancelRestore").onclick=()=>{pendingImport=null;closeDialog($("restoreDialog"))};
-$("confirmRestore").onclick=()=>{if(!pendingImport)return;const next=pendingImport;pendingImport=null;state=next;resetGameUI();cardEntryGoalId=null;cardSelectionManual=false;const saved=persist();render();updateCardPlanet();showView(currentView==="arcade"?"arcade":currentView==="cards"?"cards":active()?"sky":"welcome");closeDialog($("restoreDialog"));toast(saved?"Backup restored":"Backup restored in memory only — export to keep it")};
+$("confirmRestore").onclick=()=>{if(!pendingImport)return;const next=pendingImport;pendingImport=null;state=next;resetGameUI();cardEntryGoalId=null;cardSelectionManual=false;cardManualValue=null;const saved=persist();render();updateCardPlanet();showView(currentView==="arcade"?"arcade":currentView==="cards"?"cards":active()?"sky":"welcome");closeDialog($("restoreDialog"));toast(saved?"Backup restored":"Backup restored in memory only — export to keep it")};
 $("cancelConfirm").onclick=()=>{pendingRemoval=null;closeDialog($("confirmDialog"))};
 $("confirmRemove").onclick=()=>{if(pendingRemoval){const i=pendingRemoval.goal.wins.findIndex(w=>w.id===pendingRemoval.win.id);if(i>=0)pendingRemoval.goal.wins.splice(i,1);persist();render();pendingRemoval=null;toast("Win removed")}closeDialog($("confirmDialog"))};
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeDialog(b.closest("dialog")));
@@ -545,6 +560,10 @@ $("skyBackdrop").src=$("skyAsset").src;$("welcomeYear").src=$("yearAsset").src;
 document.querySelectorAll(".bug-art").forEach(c=>c.src=$("bugAsset").src);
 showView(active()?"sky":"welcome");
 Promise.all([document.fonts.ready,$("skyAsset").decode(),$("yearAsset").decode(),$("planetMarkAsset").decode(),$("bugAsset").decode()]).then(()=>{$("saveCard").disabled=false;drawCard()}).catch(()=>{$("cardStatus").textContent="Artwork loading failed. Refresh to try again."});
+if("ResizeObserver" in window){
+  const backdropObserver=new ResizeObserver(()=>requestAnimationFrame(()=>drawSkyStars()));
+  backdropObserver.observe($("skyBackdrop"));
+}
 })();
 </script>
 </body>

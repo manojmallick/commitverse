@@ -73,3 +73,19 @@ Use an isolated browser profile and fictional data. Do not use personal browser 
 
 **Action:** Export a 140-character title, a long unbroken word, a 60-character name and anonymous mode, with both constellation toggles.
 **Expected:** Text wraps or shrinks inside safe margins, the planet remains clear, and no steps, dates or journal notes appear.
+
+## Anonymous selection persistence
+
+**Setup:** Create one planet, save a name and open Cards.
+**Action:** Select **No goal — anonymous**, export, return to My sky, add a win, open Cards through navigation and export again.
+**Expected:** Both PNGs and both previews omit the name, goal title and real wins. The privacy message names the hidden fields and the old download confirmation resets.
+
+## Star overlay alignment
+
+**Action:** Add two wins, reload at 390 × 844, reselection the same planet, switch Cards → My sky and rotate the device.
+**Expected:** The win-star canvas and backdrop bounds match in CSS pixels, stars remain at the same stable positions and no pulse ring remains after reduced motion is enabled.
+
+## Phone layout and touch targets
+
+**Action:** Check 360 × 800, 390 × 844 and 410 × 854 at the top and after scrolling. Open an active goal and measure the Clear/Undo control.
+**Expected:** The phone art has a 16–24 px gap before the active panel, Log a win and Make a card appear first, and Clear/Undo is at least 44 × 44 px.
