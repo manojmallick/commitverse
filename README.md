@@ -10,7 +10,7 @@ Commitverse is a private, offline goal tracker with a pixel-art night sky. Break
 
 Save the actual [index.html](index.html) file and open it directly in a modern browser. No installation, server or internet connection is needed.
 
-[Download index.html](index.html)
+From the repository’s [index.html page](https://github.com/manojmallick/commitverse/blob/main/index.html), choose **Download raw file** (the download icon) and save it as `index.html`. The repository file link above is for browsing; the raw file itself is fully offline.
 
 ## Try it in a minute
 
@@ -24,11 +24,11 @@ The optional **Commit to 2027** card edition is independent of the welcome scree
 
 ## Gallery
 
-[![Commitverse mobile active-goal view](docs/images/mobile.png)](docs/images/mobile.png)
+<a href="docs/images/mobile.png"><img src="docs/images/mobile.png" alt="Commitverse mobile active-goal view" width="390"></a>
 
 *Mobile active-goal view with fictional data.*
 
-[![Commitverse exported card](docs/images/card.png)](docs/images/card.png)
+<a href="docs/images/card.png"><img src="docs/images/card.png" alt="Commitverse exported card" width="540"></a>
 
 *Example 1080 × 1350 card exported through Download PNG.*
 

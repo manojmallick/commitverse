@@ -24,7 +24,7 @@ The game uses a single elapsed-time interval. `startGame` resets only the curren
 
 ## Drawing
 
-The exact supplied `sky.png` is embedded once and reused by `drawSky` for the viewport background and `drawCard` for the 1080 × 1350 portrait crop. `drawFourPoint` places earned gold stars from two stable hash coordinates derived from goal and win IDs. Removing an earlier win therefore does not move later stars. Decorative stars in the supplied landscape are separate from real wins.
+The exact supplied `sky.png` is embedded once and reused by `drawSky` for the viewport background and `drawCard` for the 1080 × 1350 portrait crop. `drawFourPoint` places earned gold stars from two stable hash coordinates derived from goal and win IDs. A pointer-free `winStars` canvas overlays the scene for active-goal stars. Removing an earlier win therefore does not move later stars. Decorative stars in the supplied landscape are separate from real wins.
 
 `drawCard` draws the preview directly to the 1080 × 1350 canvas. `drawCardDownload` exports that same canvas as `commitverse-card.png`. Card content includes only the selected goal title, optional name, real win count, 2027 option and optionally the saved game constellation. Steps and journal text are never drawn.
 
