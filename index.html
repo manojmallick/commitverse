@@ -232,6 +232,23 @@ body.reduced *,body.reduced *::before,body.reduced *::after{scroll-behavior:auto
 @media(max-width:760px){#skyBackdrop{top:-12px}.welcome-copy{margin-top:42vh}}
 @media(min-width:761px){.sky-panel{margin-left:6vw;margin-right:auto}}
 @media(max-width:760px){.storage{padding:.35rem .45rem;border-radius:10px;background:#0B0A25cc}}
+@media(max-width:760px){
+  .welcome::before{display:none}
+  #skyBackdrop{
+    position:absolute;
+    top:68px;
+    left:50%;
+    width:100vw;
+    height:clamp(275px,41svh,465px);
+    object-position:91% 45%;
+  }
+  .welcome-copy{margin-top:calc(clamp(275px,41svh,465px) + 24px)}
+  #sky{overflow:hidden}
+  body[data-view="sky"] #skyBackdrop{height:clamp(245px,35svh,405px)}
+  body[data-view="sky"] .sky-panel{margin-top:calc(clamp(245px,35svh,405px) + 84px)}
+  body[data-view="welcome"] #skyBackdrop{height:clamp(275px,41svh,465px)}
+  .sky-panel{margin-top:1rem}
+}
 /* Responsive and motion rules */
 </style>
 </head>
@@ -342,7 +359,7 @@ function updateStorage(){const el=$("storageStatus"),span=el.querySelector("span
 function active(){return state.goals.find(g=>g.id===state.activeGoalId)||null}function toast(m){clearTimeout(toast._t);$("toast").textContent=m;$("toast").classList.add("show");toast._t=setTimeout(()=>$("toast").classList.remove("show"),2600)}
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}function stableStar(g,w){return {x:760+(hash(g.id+w.id+"x")%650),y:120+(hash(g.id+w.id+"y")%620)}}
 // Navigation
-function showView(v){const resolved=v==="sky"&&!active()?"welcome":v;stopGameIfLeaving(resolved);currentView=resolved;document.body.dataset.view=resolved==="welcome"?"welcome":resolved;["welcome","sky","arcade","cards"].forEach(x=>$(x+"View").hidden=x!==resolved);document.querySelectorAll(".nav [data-view],.bottom-nav [data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===resolved||(resolved==="welcome"&&b.dataset.view==="sky")));if(resolved==="welcome")$("backToPlanets").hidden=!active();if(resolved==="cards"){if(cardEntryGoalId!==state.activeGoalId){cardEntryGoalId=state.activeGoalId;cardSelectionManual=false;$("cardPlanet").value=state.activeGoalId||""}drawCard()}if(resolved==="arcade"){boardPosition();renderPattern();$("viewPattern").hidden=!state.game.lastPattern.length}window.scrollTo(0,0)}
+function showView(v){const resolved=v==="sky"&&!active()?"welcome":v;stopGameIfLeaving(resolved);currentView=resolved;document.body.dataset.view=resolved==="welcome"?"welcome":resolved;["welcome","sky","arcade","cards"].forEach(x=>$(x+"View").hidden=x!==resolved);document.querySelectorAll(".nav [data-view],.bottom-nav [data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===resolved||(resolved==="welcome"&&b.dataset.view==="sky")));if(resolved==="welcome")$("backToPlanets").hidden=!active();if(resolved==="cards"){if(cardEntryGoalId!==state.activeGoalId){cardEntryGoalId=state.activeGoalId;cardSelectionManual=false;$("cardPlanet").value=state.activeGoalId||"";$("cardStatus").textContent="1080 × 1350 px"}drawCard()}if(resolved==="arcade"){boardPosition();renderPattern();$("viewPattern").hidden=!state.game.lastPattern.length}window.scrollTo(0,0)}
 function showWelcome(){active()?"":null;$("welcomeView").hidden=!!active();$("skyView").hidden=!active();if(!active())document.body.dataset.view="welcome"}
 function seasonalDefault(){const d=new Date();return d.getFullYear()<2027||(d.getFullYear()===2027&&d.getMonth()===0&&d.getDate()<=31)}
 function renderWelcome(){const seasonal=prefs.seasonalWelcome&&seasonalDefault();$("welcomeLabel").textContent=seasonal?"NEW YEAR EDITION":"YOUR PERSONAL SKY";$("welcomeYear").hidden=!seasonal;$("welcomeLine1").innerHTML=seasonal?"Commit to":'Commit to <span class="peach">your goal</span>'}
@@ -361,9 +378,54 @@ function celebrate(){if(prefs.reduceMotion||matchMedia("(prefers-reduced-motion:
 function copyText(text){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(text).then(()=>toast("Copilot prompt copied")).catch(()=>showPromptFallback());showPromptFallback()}
 function showPromptFallback(){renderPrompt(active());openDialog($("promptDialog"),$("copyPrompt"));$("promptFallback").hidden=false}
 function updateCardPlanet(){const sel=$("cardPlanet"),old=sel.value;sel.replaceChildren();const opt=document.createElement("option");opt.value="";opt.textContent="No goal — anonymous";sel.append(opt);state.goals.forEach(g=>{const o=document.createElement("option");o.value=g.id;o.textContent=g.title;sel.append(o)});sel.value=state.goals.some(g=>g.id===old)?old:state.activeGoalId||"";updateCardPrivacy()}
-function drawSkyStars(pulseWinId=null){const g=active(),canvas=$("winStars"),img=$("skyBackdrop"),rect=img.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.ceil(rect.width*dpr);canvas.height=Math.ceil(rect.height*dpr);canvas.style.left=rect.left+"px";canvas.style.top=rect.top+"px";canvas.style.width=rect.width+"px";canvas.style.height=rect.height+"px";const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);if(!g)return;const scale=Math.max(rect.width/1585,rect.height/992),cw=1585*scale,ch=992*scale,ox=(rect.width-cw)/2,oy=(rect.height-ch)/2;g.wins.forEach(w=>{const p=stableStar(g,w),x=ox+p.x*scale,y=oy+p.y*scale;drawFourPoint(ctx,x,y,7);if(pulseWinId===w.id){ctx.save();ctx.globalAlpha=.65;ctx.strokeStyle="#FFDA8B";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);ctx.stroke();ctx.restore()}})}
+function drawSkyStars(pulseWinId=null){
+  const g=active(),canvas=$("winStars"),img=$("skyBackdrop"),rect=img.getBoundingClientRect();
+  const dpr=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.ceil(rect.width*dpr);canvas.height=Math.ceil(rect.height*dpr);
+  canvas.style.left=rect.left+"px";canvas.style.top=rect.top+"px";
+  canvas.style.width=rect.width+"px";canvas.style.height=rect.height+"px";
+  const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);
+  if(!g)return;
+  const scale=Math.max(rect.width/1585,rect.height/992),cw=1585*scale,ch=992*scale;
+  const position=getComputedStyle(img).objectPosition.split(" ").map(parseFloat);
+  const ox=(rect.width-cw)*(position[0]||68)/100,oy=(rect.height-ch)*(position[1]||46)/100;
+  g.wins.forEach(w=>{
+    const p=stableStar(g,w),x=ox+p.x*scale,y=oy+p.y*scale;
+    drawFourPoint(ctx,x,y,7);
+    if(pulseWinId===w.id){
+      ctx.save();ctx.globalAlpha=.65;ctx.strokeStyle="#FFDA8B";ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);ctx.stroke();ctx.restore();
+    }
+  });
+}
 // Drawing and card export
-function fitText(ctx,text,maxWidth,maxLines,startSize,minSize){let size=startSize;ctx.font=`900 ${size}px system-ui`;let lines=[];do{ctx.font=`900 ${size}px system-ui`;lines=[];const words=String(text).split(/\s+/);let line="";for(const word of words){if(ctx.measureText(word).width>maxWidth){if(line){lines.push(line);line=""}for(const ch of word){if(line&&ctx.measureText(line+ch).width>maxWidth){lines.push(line);line=ch}else line+=ch}}else{const test=line?line+" "+word:word;if(ctx.measureText(test).width<=maxWidth)line=test;else{if(line)lines.push(line);line=word}}}if(line)lines.push(line);if(lines.length<=maxLines)break;size-=2}while(size>=minSize);return lines.slice(0,maxLines).map((l,i)=>i===maxLines-1&&lines.length>maxLines?l.slice(0,-3)+"…":l)}
+function fitText(ctx,text,maxWidth,maxLines,startSize,minSize){
+  let size=startSize;
+  let lines=[];
+  do{
+    ctx.font=`700 ${size}px Poppins,system-ui`;
+    lines=[];
+    const words=String(text).trim().split(/\s+/);
+    let line="";
+    for(const word of words){
+      if(ctx.measureText(word).width>maxWidth){
+        if(line){lines.push(line);line=""}
+        for(const ch of word){
+          if(line&&ctx.measureText(line+ch).width>maxWidth){lines.push(line);line=ch}
+          else line+=ch;
+        }
+      }else{
+        const test=line?line+" "+word:word;
+        if(ctx.measureText(test).width<=maxWidth)line=test;
+        else{if(line)lines.push(line);line=word}
+      }
+    }
+    if(line)lines.push(line);
+    if(lines.length<=maxLines)break;
+    size-=2;
+  }while(size>=minSize);
+  return lines.slice(0,maxLines).map((line,i)=>i===maxLines-1&&lines.length>maxLines?line.slice(0,-3)+"…":line);
+}
 function publicCardModel(){
   const selectedId=$("cardPlanet").value;
   const goal=selectedId?state.goals.find(g=>g.id===selectedId)||null:null;

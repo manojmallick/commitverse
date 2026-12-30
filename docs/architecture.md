@@ -37,7 +37,7 @@ The exact supplied `sky.png` is embedded once and reused by `drawSky` for the vi
 - Palette and core visual tokens: the `:root` block near the top of `index.html`.
 - Seasonal welcome: `renderWelcome` and the New Year welcome setting.
 - Layout breakpoints: the responsive `@media` rules.
-- Artwork: `drawSky`, `drawPlanetScene`, `drawCliffScene` and `drawFourPoint`.
+- Artwork: `drawSky`, `drawSkyStars`, `drawFourPoint` and `publicCardModel`.
 - Card composition: `drawCard`.
 - Backup contract: `validState`, `exportJson` and `validateImport`.
 - Screenshots: `docs/images/desktop.png`, `mobile.png` and `card.png`.
