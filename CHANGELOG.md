@@ -17,6 +17,8 @@
 - Improved keyboard game handling, visible focus, restore validation and mobile layouts.
 
 ### Fixed
+- Kept card privacy notices synchronized with the final public card selection.
+- Fixed phone primary-action ordering and landscape panel overflow.
 - Corrected active-goal selection when opening Cards from a planet.
 - Reconciled startup and navigation state after reload and restore.
 - Restored saved constellation rendering and live game trail.

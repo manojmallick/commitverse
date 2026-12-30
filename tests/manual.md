@@ -56,6 +56,9 @@ Use an isolated browser profile and fictional data. Do not use personal browser 
 **Action:** Open Cards from A and B, then switch back to A. Repeat through B's **Make a card** button.
 **Expected:** The selected card title and win count match the active goal; A, B and anonymous selections remain independently correct in preview and PNG.
 
+**Action:** With a saved name and a win, select A, open Cards and choose **No goal — anonymous**. Export, switch to B in My sky, use Cards navigation and export again. Re-select anonymous on B.
+**Expected:** Anonymous PNGs omit name, title and wins and match with unchanged settings. Switching to B updates the selection, preview, privacy notice and named PNG; re-selecting anonymous removes all private fields.
+
 **Action:** Save a goal, reload and click **Win log** first.
 **Expected:** The app stays on the active planet, My plan and Win log remain consistent, and no welcome form appears.
 
