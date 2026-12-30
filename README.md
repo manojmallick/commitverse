@@ -4,6 +4,10 @@ Turn a goal into a planet. Light a star for every win.
 
 Commitverse is a private, offline goal tracker with a pixel-art night sky. Break a goal into three steps, log small wins and save a picture of your progress.
 
+[Live Demo](https://commitverse-two.vercel.app)
+
+The hosted site and the offline file use separate browser storage. Transfer progress between them with **Settings and backups → Export JSON** and **Restore JSON**.
+
 ![Commitverse desktop welcome screen](docs/images/desktop.png)
 
 ## Quick start
