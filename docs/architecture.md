@@ -24,7 +24,7 @@ The game uses a single elapsed-time interval. `startGame` resets only the curren
 
 ## Drawing
 
-`drawSky` builds a low-resolution, seeded offscreen scene once for the landscape and scales it to the viewport. `drawPlanetScene` draws the ringed planet, `drawCliffScene` adds the astronaut and cliff, and `drawFourPoint` places earned gold stars from stable goal/win IDs. Decorative sky stars are separate from real wins.
+The exact supplied `sky.png` is embedded once and reused by `drawSky` for the viewport background and `drawCard` for the 1080 × 1350 portrait crop. `drawFourPoint` places earned gold stars from two stable hash coordinates derived from goal and win IDs. Removing an earlier win therefore does not move later stars. Decorative stars in the supplied landscape are separate from real wins.
 
 `drawCard` draws the preview directly to the 1080 × 1350 canvas. `drawCardDownload` exports that same canvas as `commitverse-card.png`. Card content includes only the selected goal title, optional name, real win count, 2027 option and optionally the saved game constellation. Steps and journal text are never drawn.
 

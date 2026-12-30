@@ -10,6 +10,8 @@ Commitverse is a private, offline goal tracker with a pixel-art night sky. Break
 
 Save the actual [index.html](index.html) file and open it directly in a modern browser. No installation, server or internet connection is needed.
 
+[Download index.html](index.html)
+
 ## Try it in a minute
 
 Create “Learn five piano chords”, add “Practise C major for ten minutes” as a step, then use **Log a win** to record a dated accomplishment. Open **Cards**, enter an optional name and download a personal portrait.
@@ -50,4 +52,4 @@ Open [index.html](index.html) directly for offline development. The screenshots 
 
 ## Credits
 
-GitHub Copilot Fusion assisted with implementation and documentation. The planet, landscape, astronaut, pixel effects and UI illustrations are original procedural Canvas/CSS artwork created for this project. Fonts are local system fallbacks; no external font service or asset CDN is used. Reference images guided the visual direction but are not embedded in or required by the app. The application footer remains “Built with GitHub Copilot Fusion”.
+GitHub Copilot Fusion assisted with implementation and documentation. The sky illustration was created with ChatGPT image generation. The pixel lettering, planet mark and bug were supplied as design assets. Poppins and DM Sans are used under the SIL Open Font License. All artwork and fonts are embedded directly in `index.html`; no external asset or font service is used. The application footer remains “Built with GitHub Copilot Fusion”.
