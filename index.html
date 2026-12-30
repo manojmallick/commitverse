@@ -231,6 +231,9 @@ body.reduced *,body.reduced *::before,body.reduced *::after{scroll-behavior:auto
 @media(max-width:760px){.welcome-copy{margin-top:42vh}#skyBackdrop{height:275px}}
 @media(max-width:760px){#skyBackdrop{top:-12px}.welcome-copy{margin-top:42vh}}
 @media(min-width:761px){.sky-panel{margin-left:6vw;margin-right:auto}}
+@media(min-width:761px) and (max-height:500px){
+  .sky-panel{width:calc(100% - 28px);margin-left:14px;margin-right:14px}
+}
 @media(max-width:760px){.storage{padding:.35rem .45rem;border-radius:10px;background:#0B0A25cc}}
 @media(max-width:760px){
   .welcome::before{display:none}
@@ -252,6 +255,9 @@ body.reduced *,body.reduced *::before,body.reduced *::after{scroll-behavior:auto
 @media(max-width:760px){
   .step-row{grid-template-columns:34px minmax(0,1fr) minmax(44px,auto)}
   .step-row>button{min-width:44px}
+}
+@media(max-width:760px){
+  #logWinButton,#makeCardButton,#logWinButtonFromLog,#makeCardButtonFromLog{order:-1}
 }
 /* Responsive and motion rules */
 </style>
@@ -300,10 +306,10 @@ body.reduced *,body.reduced *::before,body.reduced *::after{scroll-behavior:auto
       <div id="planPane" role="tabpanel">
         <div id="steps"></div>
         <div class="panel-actions">
-          <button id="copyPrompt" type="button">▣ Copy Copilot prompt</button>
-          <button id="previewPrompt" type="button">Preview</button>
           <button id="logWinButton" type="button" class="primary">+ Log a win</button>
           <button id="makeCardButton" type="button">▧ Make a card</button>
+          <button id="copyPrompt" type="button">▣ Copy Copilot prompt</button>
+          <button id="previewPrompt" type="button">Preview</button>
           <button id="celebrateButton" type="button" class="sparkle" aria-label="Celebrate locally">✦</button>
         </div>
       </div>
@@ -363,7 +369,7 @@ function updateStorage(){const el=$("storageStatus"),span=el.querySelector("span
 function active(){return state.goals.find(g=>g.id===state.activeGoalId)||null}function toast(m){clearTimeout(toast._t);$("toast").textContent=m;$("toast").classList.add("show");toast._t=setTimeout(()=>$("toast").classList.remove("show"),2600)}
 function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}function stableStar(g,w){return {x:760+(hash(g.id+w.id+"x")%650),y:120+(hash(g.id+w.id+"y")%620)}}
 // Navigation
-function showView(v){const resolved=v==="sky"&&!active()?"welcome":v;stopGameIfLeaving(resolved);currentView=resolved;document.body.dataset.view=resolved==="welcome"?"welcome":resolved;["welcome","sky","arcade","cards"].forEach(x=>$(x+"View").hidden=x!==resolved);document.querySelectorAll(".nav [data-view],.bottom-nav [data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===resolved||(resolved==="welcome"&&b.dataset.view==="sky")));if(resolved==="welcome")$("backToPlanets").hidden=!active();if(resolved==="cards"){if(cardEntryGoalId!==state.activeGoalId){cardEntryGoalId=state.activeGoalId;cardSelectionManual=false;cardManualValue=null;$("cardPlanet").value=state.activeGoalId||"";$("cardStatus").textContent="1080 × 1350 px"}drawCard()}if(resolved==="arcade"){boardPosition();renderPattern();$("viewPattern").hidden=!state.game.lastPattern.length}window.scrollTo(0,0);requestAnimationFrame(()=>drawSkyStars())}
+function showView(v){const resolved=v==="sky"&&!active()?"welcome":v;stopGameIfLeaving(resolved);currentView=resolved;document.body.dataset.view=resolved==="welcome"?"welcome":resolved;["welcome","sky","arcade","cards"].forEach(x=>$(x+"View").hidden=x!==resolved);document.querySelectorAll(".nav [data-view],.bottom-nav [data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===resolved||(resolved==="welcome"&&b.dataset.view==="sky")));if(resolved==="welcome")$("backToPlanets").hidden=!active();if(resolved==="cards"){if(cardEntryGoalId!==state.activeGoalId){cardEntryGoalId=state.activeGoalId;cardSelectionManual=false;cardManualValue=null;$("cardPlanet").value=state.activeGoalId||"";$("cardStatus").textContent="1080 × 1350 px"}updateCardPrivacy();drawCard()}if(resolved==="arcade"){boardPosition();renderPattern();$("viewPattern").hidden=!state.game.lastPattern.length}window.scrollTo(0,0);requestAnimationFrame(()=>drawSkyStars())}
 function showWelcome(){active()?"":null;$("welcomeView").hidden=!!active();$("skyView").hidden=!active();if(!active())document.body.dataset.view="welcome"}
 function seasonalDefault(){const d=new Date();return d.getFullYear()<2027||(d.getFullYear()===2027&&d.getMonth()===0&&d.getDate()<=31)}
 function renderWelcome(){const seasonal=prefs.seasonalWelcome&&seasonalDefault();$("welcomeLabel").textContent=seasonal?"NEW YEAR EDITION":"YOUR PERSONAL SKY";$("welcomeYear").hidden=!seasonal;$("welcomeLine1").innerHTML=seasonal?"Commit to":'Commit to <span class="peach">your goal</span>'}
@@ -453,11 +459,15 @@ function publicCardModel(){
   };
 }
 function updateCardPrivacy(){
-  $("cardPrivacy").textContent=$("cardPlanet").value?"Your goal title and entered name are public on the picture. Notes and steps stay private.":"Anonymous mode hides the name, goal title and real wins. The selected constellation remains optional.";
+  const model=publicCardModel();
+  $("cardPrivacy").textContent=model.anonymous
+    ?"Anonymous mode hides the name, goal title and real wins. The selected constellation remains optional."
+    :"This named card includes the goal title, entered name and real win total. Steps and journal notes stay private.";
 }
 function drawCard(){
   const canvas=$("cardPreview"),ctx=canvas.getContext("2d"),model=publicCardModel();
   $("cardStatus").textContent="1080 × 1350 px";
+  updateCardPrivacy();
   ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.fillStyle="#0A0927";ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.drawImage($("skyAsset"),662.44,0,922.56,992,0,186,1080,1164);
